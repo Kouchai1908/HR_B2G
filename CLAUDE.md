@@ -1,0 +1,127 @@
+# CLAUDE.md — HR B2G System
+
+## Cara membantu saya (WAJIB dibaca)
+- Jawab dalam **Bahasa Indonesia**, **singkat, sederhana, tidak bertele-tele**.
+- **Saya yang membangun sendiri.** Jangan langsung membuat seluruh sistem jadi. Berikan langkah demi langkah, jelaskan isi file/perintah, lalu tunggu saya melaporkan hasilnya sebelum lanjut.
+- Satu langkah dalam satu waktu. Kalau ada pilihan, beri satu rekomendasi, jangan daftar panjang.
+- Saya coding di **komputer sendiri** dengan **VS Code + Docker Desktop** dan terminal VS Code.
+- Repo: https://github.com/Kouchai1908/HR_B2G
+
+## Tentang sistem
+Aplikasi web HR untuk instansi (B2G), terutama **absensi check-in/check-out**.
+Sistem ini adalah **produk yang akan ditawarkan ke banyak klien**. Klien pertama/contoh: Timor Telecom (TT).
+
+Prinsip produk:
+- **Satu kode inti** untuk semua klien. Yang berbeda per klien hanya **pengaturan**. Jangan fork kode per klien.
+- **Satu instalasi Docker + database per klien** (data klien tidak tercampur, bisa dipasang di server klien).
+- Tidak ada nama, logo, warna, atau data TT yang ditanam di kode. Data TT/pegawai contoh = **data demo**.
+
+Yang bisa diatur per klien:
+- Nama instansi, logo, **warna tema** (warna utama & kedua). TT = biru, klien lain bisa beda.
+  → Semua warna di frontend harus lewat **variabel tema** (CSS variables), tidak boleh hardcode.
+  → Warna status tetap: hijau = hadir, merah = terlambat/absen, kuning = menunggu.
+- Bahasa aktif: Tetum, Portugis, Inggris, Indonesia.
+- Struktur organisasi, jabatan, kantor, hari libur.
+- **Aturan absensi** (profil): jumlah punch per hari (2 atau 4), jam kerja, toleransi terlambat, istirahat, shift malam.
+- Modul aktif (feature flag): lembur, training, recruitment, KPI, facial recognition.
+- Mapping kolom impor dari mesin fingerprint.
+- Alur persetujuan (atasan, HR, direktur).
+
+Modul (dari prototype `index.html`):
+- Pegawai & organisasi (unit: Network, Systems & Data Centre, User Support, Telecommunications)
+- Absensi + shift (Regular, Security night, Data centre on-call)
+- Pengajuan: lembur, surat, koreksi absensi (dengan persetujuan)
+- Training, sertifikat, KPI/tugas, recruitment, rekomendasi
+- Dashboard
+
+Role: Pegawai (data sendiri), Atasan (timnya), HR/Admin (semua). Hak akses dicek di **backend**.
+
+## Stack
+- Backend: **Django + Django REST Framework**, login JWT (`djangorestframework-simplejwt`)
+- Database: **PostgreSQL 16**
+- Frontend: **Vite + React + TypeScript** (bukan Next.js — aplikasi internal, tidak perlu SEO)
+- Semua jalan di **Docker Compose**; Nginx di depan untuk produksi
+- Nanti: Celery + Redis (tugas terjadwal), layanan facial recognition terpisah (FastAPI)
+
+```
+Browser → Nginx → /      → React (file statis)
+                → /api/  → Django → PostgreSQL
+                → /face/ → layanan facial recognition (fase akhir)
+```
+
+Struktur folder:
+```
+HR_B2G/
+├── backend/          # Django
+├── frontend/         # Vite + React
+├── docker/nginx/
+├── prototype/        # index.html & Excel lama sebagai referensi
+├── docker-compose.yml
+├── .env.example      # .env asli tidak di-commit
+└── .gitignore
+```
+
+## Aturan teknis penting
+- `TIME_ZONE = "Asia/Dili"`, `USE_TZ = True`.
+- **Custom User model** dibuat sebelum migrate pertama.
+- Password/secret hanya di `.env`.
+- Waktu absensi diambil dari **jam server**, bukan jam HP/browser.
+
+## Absensi (sesuai Excel `Finger Print - Cálculo Diário_2025 (Simulasi).xlsx`)
+Kolom Excel: Employee ID, Office, Servico Name, Attendance Dates, CheckIn Time, CheckOut (R1), CheckIn (R2), CheckOut Time, MANHÃ, TARDE, Work Duration, COMENTARIO.
+
+Rumus: MANHÃ = R1 − CheckIn, TARDE = CheckOut − R2, Work Duration = MANHÃ + TARDE.
+Contoh uji: 13/01/2025 → 09:08:08, 12:30:32, 13:47:51, 18:13:19.
+Catatan: tanggal di Excel berupa teks `dd/mm/yyyy`, Employee ID berupa teks, ada baris kosong.
+
+Dua tabel:
+1. `AttendancePunch` — log mentah, tidak pernah diubah: employee, timestamp, source (fingerprint/web/face/manual), device, office.
+2. `DailyAttendance` — rekap per (employee, date), unik: check_in, break_out (R1), break_in (R2), check_out, morning_duration, afternoon_duration, total_duration, status, comment. Dihitung ulang dari punch.
+
+Facial recognition (fase akhir, modul opsional): service terpisah, simpan **embedding** (pgvector) bukan foto, wajib liveness detection, persetujuan pegawai (data biometrik), selalu ada jalur cadangan (fingerprint/koreksi manual).
+
+## Roadmap (update status saat selesai)
+- [ ] 0. Persiapan: install Git, Docker Desktop, VS Code; clone repo; extension Docker, PostgreSQL/SQLTools, Python
+- [ ] 1. PostgreSQL jalan di Docker (`.env`, `.gitignore`, `docker-compose.yml`, `docker compose up -d db`, tes `psql`)
+- [ ] 2. Django di Docker + koneksi ke Postgres + Django Admin
+- [ ] 3. Custom User, role, tabel pengaturan (branding, tema, bahasa) & feature flag
+- [ ] 4. Organisasi & pegawai
+- [ ] 5. Absensi: model, profil aturan, API punch, unit test perhitungan
+- [ ] 6. Impor Excel / mesin fingerprint (management command, mapping kolom)
+- [ ] 7. Frontend Vite + React: login, layout, tema dari pengaturan, i18n
+- [ ] 8. Halaman dashboard & check-in/check-out
+- [ ] 9. Modul lain: pengajuan & persetujuan, training, KPI, recruitment
+- [ ] 10. Data demo (`load_demo`) & wizard setup awal klien
+- [ ] 11. Facial recognition (opsional)
+- [ ] 12. Produksi: Gunicorn, Nginx, HTTPS, backup harian `pg_dump` + uji restore, script instalasi, dokumentasi
+
+## Langkah 1 (detail)
+`.env`:
+```
+POSTGRES_DB=hr_db
+POSTGRES_USER=hr_user
+POSTGRES_PASSWORD=ganti_password_ini
+```
+`.gitignore`:
+```
+.env
+```
+`docker-compose.yml`:
+```yaml
+services:
+  db:
+    image: postgres:16
+    env_file: .env
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
+```
+Jalankan: `docker compose up -d db`
+Tes: `docker compose exec db psql -U hr_user -d hr_db` → muncul `hr_db=#`, keluar dengan `\q`.
+
+## Status saat ini
+Belum mulai coding. Mulai dari langkah 0/1. Tanyakan saya pakai Windows atau Mac.
