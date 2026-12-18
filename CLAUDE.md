@@ -85,7 +85,7 @@ Facial recognition (fase akhir, modul opsional): service terpisah, simpan **embe
 - [x] 1. PostgreSQL jalan di Docker (`.env`, `.gitignore`, `docker-compose.yml`, `docker compose up -d db`, tes `psql`)
 - [x] 2. Django di Docker + koneksi ke Postgres + Django Admin
 - [x] 3. Custom User, role, tabel pengaturan (branding, tema, bahasa) & feature flag
-- [ ] 4. Organisasi & pegawai
+- [x] 4. Organisasi & pegawai
 - [ ] 5. Absensi: model, profil aturan, API punch, unit test perhitungan
 - [ ] 6. Impor Excel / mesin fingerprint (management command, mapping kolom)
 - [ ] 7. Frontend Vite + React: login, layout, tema dari pengaturan, i18n
@@ -131,4 +131,7 @@ Tes: `docker compose exec db psql -U hr_user -d hr_db` → muncul `hr_db=#`, kel
 - Koneksi internet lambat: kalau build/pull timeout, `docker pull <image>` dulu secara manual.
 - Langkah 3 selesai: `User.role` (5 role prototype); app `core` dengan `ClientSettings` (satu baris, pk=1: nama, logo, warna, bahasa, feature flag), diisi lewat Admin; API publik `GET /api/settings/`.
 - Docker Windows: kalau runserver macet dengan `OSError: [Errno 61]`, jalankan `docker compose restart backend`.
-- Sedang mengerjakan: **langkah 4** (organisasi & pegawai).
+- Langkah 4 selesai: app `organization` dengan `OrgUnit` (Directorate → Department → Service, `parent` divalidasi, `head` = kepala unit), `Office`, `Position`, `Employee` (OneToOne User, `employee_no` teks, unit, jabatan, kantor). Atasan = property `Employee.supervisor` (kepala unit terdekat ke atas yang bukan dirinya), tidak disimpan.
+- Data uji: unit DIR-IT/DEP-INF/SRV-NET, user `adminHR` (HR Admin, Employee TT-0001), `chief_net` (Chief Service, head SRV-NET).
+- Hati-hati indentasi saat menempel kode Python (sudah beberapa kali error).
+- Sedang mengerjakan: **langkah 5** (absensi).
