@@ -34,7 +34,7 @@ Modul (dari prototype `index.html`):
 - Training, sertifikat, KPI/tugas, recruitment, rekomendasi
 - Dashboard
 
-Role: Pegawai (data sendiri), Atasan (timnya), HR/Admin (semua). Hak akses dicek di **backend**.
+Role (sesuai prototype `index.html`, jangan diganti): **Employee**, **Chief Service** (timnya di service), **Chief Department** (departemennya), **Director** (direktoratnya, persetujuan akhir), **HR Admin** (semua). Hak akses dicek di **backend**.
 
 ## Stack
 - Backend: **Django + Django REST Framework**, login JWT (`djangorestframework-simplejwt`)
