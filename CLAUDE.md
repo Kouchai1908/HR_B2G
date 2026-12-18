@@ -84,7 +84,7 @@ Facial recognition (fase akhir, modul opsional): service terpisah, simpan **embe
 - [x] 0. Persiapan: install Git, Docker Desktop, VS Code; clone repo; extension Docker, PostgreSQL/SQLTools, Python
 - [x] 1. PostgreSQL jalan di Docker (`.env`, `.gitignore`, `docker-compose.yml`, `docker compose up -d db`, tes `psql`)
 - [x] 2. Django di Docker + koneksi ke Postgres + Django Admin
-- [ ] 3. Custom User, role, tabel pengaturan (branding, tema, bahasa) & feature flag
+- [x] 3. Custom User, role, tabel pengaturan (branding, tema, bahasa) & feature flag
 - [ ] 4. Organisasi & pegawai
 - [ ] 5. Absensi: model, profil aturan, API punch, unit test perhitungan
 - [ ] 6. Impor Excel / mesin fingerprint (management command, mapping kolom)
@@ -129,4 +129,6 @@ Tes: `docker compose exec db psql -U hr_user -d hr_db` → muncul `hr_db=#`, kel
 - Langkah 0–2 selesai: Django di `backend/` (proyek `config`), app `accounts` dengan Custom User (`AUTH_USER_MODEL = "accounts.User"`, belum ada kolom tambahan), migrate sudah jalan, superuser sudah dibuat, Admin di http://localhost:8000/admin.
 - `.env` berisi: POSTGRES_DB/USER/PASSWORD/HOST/PORT, DJANGO_SECRET_KEY (pakai kutip tunggal), DJANGO_DEBUG, DJANGO_ALLOWED_HOSTS.
 - Koneksi internet lambat: kalau build/pull timeout, `docker pull <image>` dulu secara manual.
-- Sedang mengerjakan: **langkah 3** (role, pengaturan klien, feature flag).
+- Langkah 3 selesai: `User.role` (5 role prototype); app `core` dengan `ClientSettings` (satu baris, pk=1: nama, logo, warna, bahasa, feature flag), diisi lewat Admin; API publik `GET /api/settings/`.
+- Docker Windows: kalau runserver macet dengan `OSError: [Errno 61]`, jalankan `docker compose restart backend`.
+- Sedang mengerjakan: **langkah 4** (organisasi & pegawai).
