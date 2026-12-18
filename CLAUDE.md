@@ -81,9 +81,9 @@ Dua tabel:
 Facial recognition (fase akhir, modul opsional): service terpisah, simpan **embedding** (pgvector) bukan foto, wajib liveness detection, persetujuan pegawai (data biometrik), selalu ada jalur cadangan (fingerprint/koreksi manual).
 
 ## Roadmap (update status saat selesai)
-- [ ] 0. Persiapan: install Git, Docker Desktop, VS Code; clone repo; extension Docker, PostgreSQL/SQLTools, Python
-- [ ] 1. PostgreSQL jalan di Docker (`.env`, `.gitignore`, `docker-compose.yml`, `docker compose up -d db`, tes `psql`)
-- [ ] 2. Django di Docker + koneksi ke Postgres + Django Admin
+- [x] 0. Persiapan: install Git, Docker Desktop, VS Code; clone repo; extension Docker, PostgreSQL/SQLTools, Python
+- [x] 1. PostgreSQL jalan di Docker (`.env`, `.gitignore`, `docker-compose.yml`, `docker compose up -d db`, tes `psql`)
+- [x] 2. Django di Docker + koneksi ke Postgres + Django Admin
 - [ ] 3. Custom User, role, tabel pengaturan (branding, tema, bahasa) & feature flag
 - [ ] 4. Organisasi & pegawai
 - [ ] 5. Absensi: model, profil aturan, API punch, unit test perhitungan
@@ -113,7 +113,7 @@ services:
     image: postgres:16
     env_file: .env
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5433:5432"   # port 5432 di Windows bentrok, jadi host pakai 5433
     volumes:
       - db_data:/var/lib/postgresql/data
 
@@ -124,4 +124,9 @@ Jalankan: `docker compose up -d db`
 Tes: `docker compose exec db psql -U hr_user -d hr_db` → muncul `hr_db=#`, keluar dengan `\q`.
 
 ## Status saat ini
-Belum mulai coding. Mulai dari langkah 0/1. Tanyakan saya pakai Windows atau Mac.
+- OS: **Windows**. Git & Docker Desktop sudah terpasang.
+- PostgreSQL 16 di Docker. Dari komputer: **localhost:5433**; antar-container: `db:5432`.
+- Langkah 0–2 selesai: Django di `backend/` (proyek `config`), app `accounts` dengan Custom User (`AUTH_USER_MODEL = "accounts.User"`, belum ada kolom tambahan), migrate sudah jalan, superuser sudah dibuat, Admin di http://localhost:8000/admin.
+- `.env` berisi: POSTGRES_DB/USER/PASSWORD/HOST/PORT, DJANGO_SECRET_KEY (pakai kutip tunggal), DJANGO_DEBUG, DJANGO_ALLOWED_HOSTS.
+- Koneksi internet lambat: kalau build/pull timeout, `docker pull <image>` dulu secara manual.
+- Sedang mengerjakan: **langkah 3** (role, pengaturan klien, feature flag).
