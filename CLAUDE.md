@@ -86,7 +86,7 @@ Facial recognition (fase akhir, modul opsional): service terpisah, simpan **embe
 - [x] 2. Django di Docker + koneksi ke Postgres + Django Admin
 - [x] 3. Custom User, role, tabel pengaturan (branding, tema, bahasa) & feature flag
 - [x] 4. Organisasi & pegawai
-- [ ] 5. Absensi: model, profil aturan, API punch, unit test perhitungan
+- [x] 5. Absensi: model, profil aturan, API punch, unit test perhitungan
 - [ ] 6. Impor Excel / mesin fingerprint (management command, mapping kolom)
 - [ ] 7. Frontend Vite + React: login, layout, tema dari pengaturan, i18n
 - [ ] 8. Halaman dashboard & check-in/check-out
@@ -134,4 +134,7 @@ Tes: `docker compose exec db psql -U hr_user -d hr_db` → muncul `hr_db=#`, kel
 - Langkah 4 selesai: app `organization` dengan `OrgUnit` (Directorate → Department → Service, `parent` divalidasi, `head` = kepala unit), `Office`, `Position`, `Employee` (OneToOne User, `employee_no` teks, unit, jabatan, kantor). Atasan = property `Employee.supervisor` (kepala unit terdekat ke atas yang bukan dirinya), tidak disimpan.
 - Data uji: unit DIR-IT/DEP-INF/SRV-NET, user `adminHR` (HR Admin, Employee TT-0001), `chief_net` (Chief Service, head SRV-NET).
 - Hati-hati indentasi saat menempel kode Python (sudah beberapa kali error).
-- Sedang mengerjakan: **langkah 5a** (absensi). Sudah: app `attendance` (AttendanceRule, AttendancePunch, DailyAttendance) + `Employee.attendance_rule`, migrasi sudah jalan. Belum: buat rule `Regular` di Admin (4 punch, 08:00–17:30, istirahat 12:30–14:00, toleransi 15 menit), uji rule 4 punch tanpa istirahat harus error, lalu commit. Berikutnya: 5b (fungsi perhitungan + unit test contoh 13/01/2025).
+- Langkah 5 selesai: app `attendance` dengan `AttendanceRule` (rule `Regular` dibuat di Admin, dipasang di TT-0001), `AttendancePunch` (tidak bisa diubah/dihapus, unik per employee+timestamp), `DailyAttendance`. `services.py`: `calculate_day` (murni, tanpa DB), `recompute_day` (simpan rekap, komentar tetap), `record_punch` (jam server). 9 unit test lulus (`manage.py test attendance`).
+- API (wajib login, JWT + session): `POST /api/auth/token/`, `/api/auth/token/refresh/`, `GET /api/attendance/today/`, `POST /api/attendance/punch/` (punch ganda < 1 menit ditolak). `/api/settings/` tetap publik.
+- Belum: shift malam (hari dihitung 00:00–24:00 dulu), hari libur.
+- Sedang mengerjakan: **langkah 6a** (belum dimulai): tambah `openpyxl` ke requirements + `docker compose build backend`, model `ImportMapping` di app attendance (format A: kolom tanggal + kolom jam; format B: satu kolom tanggal-jam), admin, migrasi, lalu isi mapping `Excel Cálculo Diário` di Admin. Excel: Sheet1, header baris 1, jam berupa sel waktu Excel, tanggal teks dd/mm/yyyy, Employee ID contoh 12345, ada baris kosong. Berikutnya 6b: command `import_punches`.

@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from django.utils import timezone
 
-from .models import DailyAttendance
+from .models import AttendancePunch, DailyAttendance
 
 Status = DailyAttendance.Status
 
@@ -48,3 +48,36 @@ def calculate_day(times, rule):
 
     result["status"] = Status.LATE if is_late(result["check_in"], rule) else Status.PRESENT
     return result
+
+def recompute_day(employee, day):
+    """Hitung ulang rekap satu pegawai untuk satu tanggal (jam lokal Dili) lalu simpan."""
+    rule = employee.attendance_rule
+    if rule is None:
+        return None
+
+    tz = timezone.get_current_timezone()
+    start = datetime.combine(day, datetime.min.time(), tzinfo=tz)
+    end = start + timedelta(days=1)
+    times = list(
+        employee.punches.filter(timestamp__gte=start, timestamp__lt=end)
+        .values_list("timestamp", flat=True)
+    )
+
+    result = calculate_day(times, rule)
+    daily, _created = DailyAttendance.objects.update_or_create(
+        employee=employee, date=day, defaults={**result, "rule": rule}
+    )
+    return daily
+
+
+def record_punch(employee, source, device="", office=None):
+    """Catat punch dengan JAM SERVER, lalu hitung ulang rekap hari itu."""
+    punch = AttendancePunch.objects.create(
+        employee=employee,
+        timestamp=timezone.now(),
+        source=source,
+        device=device,
+        office=office or employee.office,
+    )
+    recompute_day(employee, timezone.localdate(punch.timestamp))
+    return punch
