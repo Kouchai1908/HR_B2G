@@ -73,6 +73,9 @@ class Employee(models.Model):
     )
     hire_date = models.DateField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
+    attendance_rule = models.ForeignKey(
+        "attendance.AttendanceRule", on_delete=models.PROTECT, null=True, blank=True
+    )
 
     class Meta:
         ordering = ["employee_no"]

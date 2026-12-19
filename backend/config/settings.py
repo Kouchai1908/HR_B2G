@@ -37,7 +37,9 @@ INSTALLED_APPS = [
     'accounts',
     'core',
     'organization',
+    'attendance',
     'rest_framework',
+    
     
 ]
 

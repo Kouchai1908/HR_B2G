@@ -134,4 +134,4 @@ Tes: `docker compose exec db psql -U hr_user -d hr_db` → muncul `hr_db=#`, kel
 - Langkah 4 selesai: app `organization` dengan `OrgUnit` (Directorate → Department → Service, `parent` divalidasi, `head` = kepala unit), `Office`, `Position`, `Employee` (OneToOne User, `employee_no` teks, unit, jabatan, kantor). Atasan = property `Employee.supervisor` (kepala unit terdekat ke atas yang bukan dirinya), tidak disimpan.
 - Data uji: unit DIR-IT/DEP-INF/SRV-NET, user `adminHR` (HR Admin, Employee TT-0001), `chief_net` (Chief Service, head SRV-NET).
 - Hati-hati indentasi saat menempel kode Python (sudah beberapa kali error).
-- Sedang mengerjakan: **langkah 5** (absensi).
+- Sedang mengerjakan: **langkah 5a** (absensi). Sudah: app `attendance` (AttendanceRule, AttendancePunch, DailyAttendance) + `Employee.attendance_rule`, migrasi sudah jalan. Belum: buat rule `Regular` di Admin (4 punch, 08:00–17:30, istirahat 12:30–14:00, toleransi 15 menit), uji rule 4 punch tanpa istirahat harus error, lalu commit. Berikutnya: 5b (fungsi perhitungan + unit test contoh 13/01/2025).
