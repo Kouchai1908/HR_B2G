@@ -10,5 +10,9 @@ export default defineConfig({
     watch: {
       usePolling: true
     },
+  proxy: {
+    '/api': 'http://backend:8000',
+    '/media':'http://backend:8000',
   },
+},
 })

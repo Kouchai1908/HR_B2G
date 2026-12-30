@@ -6,6 +6,7 @@ from .models import ClientSettings
 class ClientSettingsSerializer(serializers.ModelSerializer):
     languages = serializers.SerializerMethodField()
     features = serializers.SerializerMethodField()
+    logo = serializers.SerializerMethodField()
 
     class Meta:
         model = ClientSettings
@@ -26,3 +27,6 @@ class ClientSettingsSerializer(serializers.ModelSerializer):
             "kpi": obj.feature_kpi,
             "face": obj.feature_face,
         }
+    
+    def get_logo(self, obj):
+        return obj.logo.url if obj.logo else None
