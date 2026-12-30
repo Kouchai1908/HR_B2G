@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from './icons'
 import type { Me } from './me'
 import { menuFor, pageLabel } from './menu'
 import type { ClientSettings } from './settings'
@@ -12,7 +13,7 @@ type Props = {
 const HIDE_PROTOTYPE_SHELL = 'aside[data-sidebar], header { display: none !important; }'
 
 export default function Layout({ settings, me, onLogout }: Props) {
-  const sections = menuFor(me.role)
+  const sections = menuFor(me.role, settings?.features ?? {})
   const [page, setPage] = useState('dash')
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const frameRef = useRef<HTMLIFrameElement>(null)
@@ -72,7 +73,10 @@ export default function Layout({ settings, me, onLogout }: Props) {
                       className={'sidebar-item' + (page === target ? ' active' : '')}
                       onClick={() => go(target)}
                     >
-                      {g.label}
+                      <span className="sidebar-label">
+                        <Icon name={g.icon} />
+                        {g.label}
+                      </span>
                     </button>
                   )
                 }
@@ -84,7 +88,10 @@ export default function Layout({ settings, me, onLogout }: Props) {
                       aria-expanded={isOpen}
                       onClick={() => setOpen((o) => ({ ...o, [g.id]: !isOpen }))}
                     >
-                      {g.label}
+                      <span className="sidebar-label">
+                        <Icon name={g.icon} />
+                        {g.label}
+                      </span>
                       <span className="sidebar-caret">{isOpen ? '▾' : '▸'}</span>
                     </button>
                     {isOpen &&
