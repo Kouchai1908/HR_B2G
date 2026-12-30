@@ -3,6 +3,7 @@ import { isLoggedIn, logout } from './auth'
 import LoginPage from './LoginPage'
 import { loadMe, type Me, type Role } from './me'
 import { loadSettings, type ClientSettings } from './settings'
+import Layout from './Layout'
 
 // Sementara: prototype dibuka sesuai role user yang login.
 const PROTOTYPE_ROLE: Record<Role, string> = {
@@ -74,11 +75,15 @@ function App() {
     return <div className="loading">Loading...</div>
   }
 
-  return (
-    <iframe
-      src="/prototype.html"
-      title="HR prototype"
-      style={{ border: 0, width: '100vw', height: '100vh', display: 'block' }}
+   return (
+    <Layout
+      settings={settings}
+      me={me}
+      onLogout={() => {
+        logout()
+        setMe(null)
+        setLoggedIn(false)
+      }}
     />
   )
 }

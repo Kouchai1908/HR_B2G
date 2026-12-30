@@ -6197,11 +6197,13 @@ class Component extends DCLogic {
   componentDidMount() {
     this.setState({ dark: this.applyTheme() });
     const boot = () => { if (!window.ESS || !window.ESS.DV || !window.ESS.DV.valsB || !window.ESS.XV || !window.ESS.XV.valsB || !window.ESS.HV || !window.ESS.HV.vals || !window.ESS.TV || !window.ESS.SA) { this._bt = setTimeout(boot, 30); return; } const ini = this.initial(); if (window.ESSI) { window.ESSI.set(ini.lang); window.ESSI.watch(this.rootRef.current); } this.setState(ini); };
-    boot();
+        boot();
+        this._msg = e => { if (e.origin === window.location.origin && e.data && e.data.type === 'hr-go' && window.ESS && window.ESS.PAGES[e.data.page]) this.go(e.data.page); };
+    window.addEventListener('message', this._msg);
     this._rs = () => this.setState({ w: window.innerWidth }); this._rs(); window.addEventListener('resize', this._rs);
     this._ti = setInterval(() => { const p = this.state.page; if (this.state.ready && !this.state.dlg && (p === 'dash' || p === 'checkin' || p === 'attMon')) this.setState({ tick: Date.now() }); }, 1000);
   }
-  componentWillUnmount() { clearTimeout(this._bt); clearTimeout(this._tt); clearInterval(this._ti); window.removeEventListener('resize', this._rs); }
+  componentWillUnmount() { window.removeEventListener('message', this._msg); clearTimeout(this._bt); clearTimeout(this._tt); clearInterval(this._ti); window.removeEventListener('resize', this._rs); }
   componentDidUpdate(p) {
     if (!this.state.ready) return;
     if (p.startPage !== this.props.startPage) { const id = this.startId(); if (id) this.go(id); }
@@ -6247,7 +6249,7 @@ class Component extends DCLogic {
   canSee(id, role) { const P = window.ESS.PAGES[id]; return !!P && !(P.chief && role !== 'chief') && !(P.dept && role !== 'dept') && !(P.dir && role !== 'dir') && !(P.hra && role !== 'hr'); }
   person(id) { const E = window.ESS; return (E.DEPT || []).find(p => p.id === id) || E.PEOPLE.find(p => p.id === id); }
   setRole(role, quiet) { this.setState({ role, out: false, navOpen: false, editC: false, dlg: null, lf: this.blankLf(), lfErr: '', page: !quiet || !this.canSee(this.state.page, role) ? 'dash' : this.state.page, open: {} }); if (!quiet) this.flash({ chief: 'Signed in as Jaime Belo · Chief Service', dept: 'Signed in as Inácio Guterres · Chief Department', dir: 'Signed in as Natércia Barros · Director', hr: 'Signed in as Joaquim Amaral · HR Admin' }[role] || 'Signed in as Domingos Ximenes · Employee'); try { window.scrollTo(0, 0); } catch (e) {} }
-  go(id) { const g = window.ESS.PAGES[id].g; this.setState(s => ({ page: id, navOpen: false, editC: false, editP: false, open: g ? { ...s.open, [g]: true } : s.open })); try { window.scrollTo(0, 0); } catch (e) {} }
+ go(id) { try { window.parent.postMessage({ type: 'hr-page', page: id }, window.location.origin); } catch (e) {} const g = window.ESS.PAGES[id].g; this.setState(s => ({ page: id, navOpen: false, editC: false, editP: false, open: g ? { ...s.open, [g]: true } : s.open })); try { window.scrollTo(0, 0); } catch (e) {} }
   loginVals() {
     const E = window.ESS, st = this.state, tab = 'login', RL = { employee: 'Employee', chief: 'Chief Service', dept: 'Chief Department', dir: 'Director', hr: 'HR Admin' };
     const ACC = [['employee', 'dx'], ['chief', 'jb'], ['dept', 'ig'], ['dir', 'nb'], ['hr', 'ja']].map(([k, id]) => { const S = E.SELF[id] || {}; return { k, role: RL[k], email: ((S.contact && S.contact.work) || id + '@timortelecom.tl').toLowerCase() }; });
