@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { useI18n } from './i18n'
 import { Icon } from './icons'
+import AccountMenu from './AccountMenu'
+import LangSwitch from './LangSwitch'
 import type { Me } from './me'
 import { menuFor, pageLabel } from './menu'
+import { setPrototypeLang } from './prototype'
 import type { ClientSettings } from './settings'
+
 
 type Props = {
   settings: ClientSettings | null
@@ -13,6 +18,7 @@ type Props = {
 const HIDE_PROTOTYPE_SHELL = 'aside[data-sidebar], header { display: none !important; }'
 
 export default function Layout({ settings, me, onLogout }: Props) {
+  const { lang, t } = useI18n()
   const sections = menuFor(me.role, settings?.features ?? {})
   const [page, setPage] = useState('dash')
   const [open, setOpen] = useState<Record<string, boolean>>({})
@@ -28,6 +34,11 @@ export default function Layout({ settings, me, onLogout }: Props) {
     return () => window.removeEventListener('message', onMessage)
   }, [])
 
+  // Isi halaman (prototype) ikut berganti bahasa.
+  useEffect(() => {
+    setPrototypeLang(lang, frameRef.current)
+  }, [lang])
+
   function hidePrototypeShell() {
     const doc = frameRef.current?.contentDocument
     if (!doc) return
@@ -40,13 +51,6 @@ export default function Layout({ settings, me, onLogout }: Props) {
     frameRef.current?.contentWindow?.postMessage({ type: 'hr-go', page: target }, window.location.origin)
   }
 
-  const initials = me.full_name
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
-
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -56,14 +60,14 @@ export default function Layout({ settings, me, onLogout }: Props) {
           </span>
           <div>
             <div className="sidebar-org">{settings?.org_name ?? 'HR System'}</div>
-            <div className="sidebar-sub">{me.role_label}</div>
+            <div className="sidebar-sub">{t(me.role_label)}</div>
           </div>
         </div>
 
         <nav>
           {sections.map((s) => (
             <div key={s.title} className="sidebar-section">
-              <div className="sidebar-title">{s.title}</div>
+              <div className="sidebar-title">{t(s.title)}</div>
               {s.groups.map((g) => {
                 const target = g.page
                 if (target) {
@@ -75,7 +79,7 @@ export default function Layout({ settings, me, onLogout }: Props) {
                     >
                       <span className="sidebar-label">
                         <Icon name={g.icon} />
-                        {g.label}
+                        {t(g.label)}
                       </span>
                     </button>
                   )
@@ -90,7 +94,7 @@ export default function Layout({ settings, me, onLogout }: Props) {
                     >
                       <span className="sidebar-label">
                         <Icon name={g.icon} />
-                        {g.label}
+                        {t(g.label)}
                       </span>
                       <span className="sidebar-caret">{isOpen ? '▾' : '▸'}</span>
                     </button>
@@ -101,7 +105,7 @@ export default function Layout({ settings, me, onLogout }: Props) {
                           className={'sidebar-sub-item' + (page === c.page ? ' active' : '')}
                           onClick={() => go(c.page)}
                         >
-                          {c.label}
+                          {t(c.label)}
                         </button>
                       ))}
                   </div>
@@ -114,16 +118,10 @@ export default function Layout({ settings, me, onLogout }: Props) {
 
       <div className="main">
         <header className="topbar">
-          <div className="topbar-title">{pageLabel(sections, page)}</div>
+          <div className="topbar-title">{t(pageLabel(sections, page))}</div>
           <div className="topbar-user">
-            <span className="avatar">{initials}</span>
-            <div>
-              <div className="topbar-name">{me.full_name}</div>
-              <div className="topbar-role">{me.role_label}</div>
-            </div>
-            <button className="topbar-logout" onClick={onLogout}>
-              Log out
-            </button>
+            <LangSwitch />
+            <AccountMenu me={me} onLogout={onLogout} />
           </div>
         </header>
         <iframe

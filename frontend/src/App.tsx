@@ -1,34 +1,33 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { isLoggedIn, logout } from './auth'
-import LoginPage from './LoginPage'
-import { loadMe, type Me, type Role } from './me'
-import { loadSettings, type ClientSettings } from './settings'
+import { I18nContext, makeI18n, type Lang } from './i18n'
 import Layout from './Layout'
+import LoginPage from './LoginPage'
+import { loadMe, type Me } from './me'
+import { setPrototypeRole } from './prototype'
+import { loadSettings, type ClientSettings } from './settings'
 
-// Sementara: prototype dibuka sesuai role user yang login.
-const PROTOTYPE_ROLE: Record<Role, string> = {
-  employee: 'employee',
-  chief_service: 'chief',
-  chief_department: 'dept',
-  director: 'dir',
-  hr_admin: 'hr',
-}
-
-function setPrototypeRole(role: Role) {
-  const KEY = 'tt-ess-v4'
-  let saved: Record<string, unknown> = {}
-  try {
-    saved = JSON.parse(localStorage.getItem(KEY) || '{}')
-  } catch {
-    // data prototype rusak, mulai dari kosong
-  }
-  localStorage.setItem(KEY, JSON.stringify({ ...saved, role: PROTOTYPE_ROLE[role] }))
-}
+const LANG_KEY = 'lang'
 
 function App() {
   const [settings, setSettings] = useState<ClientSettings | null>(null)
   const [loggedIn, setLoggedIn] = useState(isLoggedIn())
   const [me, setMe] = useState<Me | null>(null)
+  const [chosenLang, setChosenLang] = useState(localStorage.getItem(LANG_KEY))
+
+  // Bahasa: pilihan user (kalau masih aktif di Client settings), kalau tidak → bahasa default instansi.
+  const languages = (settings?.languages ?? ['en']) as Lang[]
+  const lang = (
+    chosenLang && languages.includes(chosenLang as Lang) ? chosenLang : (settings?.default_language ?? 'en')
+  ) as Lang
+  const i18n = makeI18n(lang, languages, (l) => {
+    localStorage.setItem(LANG_KEY, l)
+    setChosenLang(l)
+  })
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
 
   useEffect(() => {
     loadSettings()
@@ -55,37 +54,26 @@ function App() {
       })
   }, [loggedIn])
 
-  useEffect(() => {
-    function onMessage(e: MessageEvent) {
-      if (e.origin === window.location.origin && e.data === 'hr-logout') {
-        logout()
-        setMe(null)
-        setLoggedIn(false)
-      }
-    }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [])
-
+  let content: ReactNode
   if (!loggedIn) {
-    return <LoginPage settings={settings} onLoggedIn={() => setLoggedIn(true)} />
+    content = <LoginPage settings={settings} onLoggedIn={() => setLoggedIn(true)} />
+  } else if (!me) {
+    content = <div className="loading">{i18n.t('Loading...')}</div>
+  } else {
+    content = (
+      <Layout
+        settings={settings}
+        me={me}
+        onLogout={() => {
+          logout()
+          setMe(null)
+          setLoggedIn(false)
+        }}
+      />
+    )
   }
 
-  if (!me) {
-    return <div className="loading">Loading...</div>
-  }
-
-   return (
-    <Layout
-      settings={settings}
-      me={me}
-      onLogout={() => {
-        logout()
-        setMe(null)
-        setLoggedIn(false)
-      }}
-    />
-  )
+  return <I18nContext.Provider value={i18n}>{content}</I18nContext.Provider>
 }
 
 export default App

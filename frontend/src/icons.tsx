@@ -12,6 +12,8 @@ const PATHS = {
   approve: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11',
   chart: 'M3 3v18h18M7 16v-4M12 16V8M17 16v-7',
   send: 'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',
+  chevron: 'M6 9l6 6 6-6',
+  logout: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',
 }
 
 export type IconName = keyof typeof PATHS

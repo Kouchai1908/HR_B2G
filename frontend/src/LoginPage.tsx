@@ -37,10 +37,7 @@ export default function LoginPage({ settings, onLoggedIn }: Props) {
           <span className="login-logo">
             {settings?.logo ? <img src={settings.logo} alt="" /> : settings?.short_name ?? 'HR'}
           </span>
-          <div>
-            <div className="login-org">{settings?.org_name ?? 'HR System'}</div>
-            <div className="login-sub">Employee Self-Service</div>
-          </div>
+          <div className="login-org">{settings?.org_name ?? 'HR System'}</div>
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
